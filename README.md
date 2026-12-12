@@ -4,6 +4,8 @@
 
 A small Android app, written in February 2023, that lists UK police forces from the public [data.police.uk](https://data.police.uk/) API. Tap a force to see its phone number, website, description and engagement channels.
 
+<img src="docs/list.png" width="260" alt="List of UK police forces"> <img src="docs/detail.png" width="260" alt="Detail screen for Bedfordshire Police, with phone number, website and engagement links">
+
 ## Built with
 
 - Kotlin and Jetpack Compose (Material), with Navigation Compose
