@@ -1,7 +1,5 @@
 package com.example.gregoryspoliceforce.ui
 
-import android.content.ContentValues.TAG
-import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -52,8 +50,6 @@ class PoliceViewModel @Inject constructor(private val policeRepository: PoliceRe
             intentChannel.consumeAsFlow().collect {
                 when (it) {
                     is PoliceIntent.OnPoliceListClick -> getSpecificForceIntent(it.force)
-                    else -> {//TODO add more if I get other actions }
-                    }
                 }
             }
 
@@ -68,7 +64,6 @@ class PoliceViewModel @Inject constructor(private val policeRepository: PoliceRe
                     forceDetailUiState = ForceDetailUiState.Error
                 } else {
                     forceDetailUiState = ForceDetailUiState.Success(forceDetail = forceDetail)
-                    Log.d(TAG, "getForceDetail: $forceDetailUiState")
                 }
             } catch (e: IOException) {
                 forceDetailUiState = ForceDetailUiState.Error
