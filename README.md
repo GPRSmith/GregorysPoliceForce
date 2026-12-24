@@ -1,34 +1,39 @@
-# GregorysPoliceForce
+# Gregory's Police Force
 
-### Direct note
-----------
-Hi Yogen,
+[![CI](https://github.com/GPRSmith/GregorysPoliceForce/actions/workflows/ci.yml/badge.svg)](https://github.com/GPRSmith/GregorysPoliceForce/actions/workflows/ci.yml)
 
-Thank you for taking the time to read over my code - I'm looking forward to hearing your thoughts on how I could have improved it.
+A small Android app, written in February 2023, that lists UK police forces from the public [data.police.uk](https://data.police.uk/) API. Tap a force to see its phone number, website, description and engagement channels.
 
-## App Description
-This app consumes data from https://data.police.uk/ and displays a clickable list of police forces.
-When a police force is clicked the app displays a more detailed view of the selected police force.
+<img src="docs/list.png" width="260" alt="List of UK police forces"> <img src="docs/detail.png" width="260" alt="Detail screen for Bedfordshire Police, with phone number, website and engagement links">
 
-## App Architecture
-This app aims to follow Clean Architecture and MVI. It uses Hilt for dependency injection, and Jetpack Compose.
+## Built with
 
-## App Structure
-The app's code is split into three directories:
+- Kotlin and Jetpack Compose (Material), with Navigation Compose
+- MVI-style state: the UI sends intents to a `ViewModel`, which exposes loading, success and error states
+- Hilt for dependency injection
+- Retrofit and kotlinx.serialization
+- Coroutines
 
-1. data:
-Within model we have data classes for our police forces.
-We also have our classes for networking (retrofit calls and our repository).
+## Structure
 
-2. di:
-Inside di we have our required classes for hilt - our application container and a hilt module.
+| Package | Contents |
+|---|---|
+| `data` | API models, the Retrofit service and the repository |
+| `di` | The Hilt application class and module |
+| `ui` | Screens, shared components, theme, `PoliceViewModel`, and its state and intent classes |
 
-3. ui:
-Inside ui we have common components, our compose screens, and essential View and Intent classes (ViewModel - which manages state and receives intents from the UI - state and intent classes).
+## Tests
 
-## Testing
-Unit tests test the repository & ViewModel and instrumentation tests test navigation and the content of the screens.
+- **Unit tests** cover the repository and the `ViewModel`, using fakes and a test dispatcher.
+- **Compose UI tests** cover navigation between the two screens, the populated list and the error state.
 
-## Next steps
-In future improvements this app could be gamified, like displaying [senior officers](https://data.police.uk/docs/method/senior-officers/) in another screen - and adding a "corrupt officer" into the list with a dodgy cv. 
-The user would then be asked to identify this officer by studying each officer. There would be a button on each officers page to mark them as corrupt, and the user would then be told whethe or not they were correct. After 10 wrong guesses they would be told they failed, and be offered the chance to start again.
+CI runs both on every pull request, with the UI tests on an emulator.
+
+## Run it
+
+Open the project in Android Studio and run it on a device or emulator with Android 12 (API 31) or later. No API key is needed. From the command line, use JDK 11:
+
+```
+./gradlew testDebugUnitTest
+./gradlew connectedDebugAndroidTest
+```

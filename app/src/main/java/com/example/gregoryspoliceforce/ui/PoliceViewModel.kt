@@ -1,7 +1,5 @@
 package com.example.gregoryspoliceforce.ui
 
-import android.content.ContentValues.TAG
-import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -12,10 +10,11 @@ import com.example.gregoryspoliceforce.data.model.Force
 import com.example.gregoryspoliceforce.ui.state.ForceDetailUiState
 import com.example.gregoryspoliceforce.ui.state.ForceListUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.launch
-import java.io.IOException
 import javax.inject.Inject
 
 @HiltViewModel
@@ -27,6 +26,8 @@ class PoliceViewModel @Inject constructor(private val policeRepository: PoliceRe
     var forceDetailUiState: ForceDetailUiState by mutableStateOf(ForceDetailUiState.Loading)
         private set
 
+    private var forceDetailJob: Job? = null
+
     private fun getForceList(): List<Force> {
         var listResult: List<Force> = ArrayList()
         viewModelScope.launch {
@@ -37,7 +38,9 @@ class PoliceViewModel @Inject constructor(private val policeRepository: PoliceRe
                 } else {
                     ForceListUiState.Success(forceList = listResult)
                 }
-            } catch (e: IOException) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
                 forceListUiState = ForceListUiState.Error
 
             }
@@ -52,8 +55,6 @@ class PoliceViewModel @Inject constructor(private val policeRepository: PoliceRe
             intentChannel.consumeAsFlow().collect {
                 when (it) {
                     is PoliceIntent.OnPoliceListClick -> getSpecificForceIntent(it.force)
-                    else -> {//TODO add more if I get other actions }
-                    }
                 }
             }
 
@@ -61,16 +62,20 @@ class PoliceViewModel @Inject constructor(private val policeRepository: PoliceRe
     }
 
     private fun getSpecificForceIntent(force: String) {
-        viewModelScope.launch {
+        // Drop any earlier request, so a slow response can't replace the force opened last
+        forceDetailJob?.cancel()
+        forceDetailUiState = ForceDetailUiState.Loading
+        forceDetailJob = viewModelScope.launch {
             try {
                 val forceDetail = policeRepository.getSpecificForce(force)
                 if (forceDetail.name.isNullOrBlank()) {
                     forceDetailUiState = ForceDetailUiState.Error
                 } else {
                     forceDetailUiState = ForceDetailUiState.Success(forceDetail = forceDetail)
-                    Log.d(TAG, "getForceDetail: $forceDetailUiState")
                 }
-            } catch (e: IOException) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
                 forceDetailUiState = ForceDetailUiState.Error
 
             }

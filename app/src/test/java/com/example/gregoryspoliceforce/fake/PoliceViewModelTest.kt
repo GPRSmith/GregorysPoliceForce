@@ -41,4 +41,50 @@ class PoliceViewModelTest {
         )
     }
 
+    @Test
+    fun policeViewModel_getForceList_httpError_showsError() {
+        val policeViewModel = PoliceViewModel(policeRepository = RateLimitedPoliceRepository())
+
+        assertEquals(ForceListUiState.Error, policeViewModel.forceListUiState)
+    }
+
+    @Test
+    fun policeViewModel_getForceDetail_httpError_showsError() {
+        val policeViewModel = PoliceViewModel(policeRepository = RateLimitedPoliceRepository())
+
+        policeViewModel.intentChannel.trySend(PoliceIntent.OnPoliceListClick("leicester"))
+
+        assertEquals(ForceDetailUiState.Error, policeViewModel.forceDetailUiState)
+    }
+
+    @Test
+    fun policeViewModel_openSecondForce_showsLoadingInsteadOfPreviousForce() {
+        val repository = ControllablePoliceRepository()
+        val policeViewModel = PoliceViewModel(policeRepository = repository)
+        policeViewModel.intentChannel.trySend(PoliceIntent.OnPoliceListClick("first"))
+        repository.respond("first")
+        assertEquals("first", policeViewModel.shownForceId())
+
+        policeViewModel.intentChannel.trySend(PoliceIntent.OnPoliceListClick("second"))
+        assertEquals(ForceDetailUiState.Loading, policeViewModel.forceDetailUiState)
+
+        repository.respond("second")
+        assertEquals("second", policeViewModel.shownForceId())
+    }
+
+    @Test
+    fun policeViewModel_lateResponseForPreviousForce_isIgnored() {
+        val repository = ControllablePoliceRepository()
+        val policeViewModel = PoliceViewModel(policeRepository = repository)
+        policeViewModel.intentChannel.trySend(PoliceIntent.OnPoliceListClick("first"))
+        policeViewModel.intentChannel.trySend(PoliceIntent.OnPoliceListClick("second"))
+
+        repository.respond("second")
+        repository.respond("first")
+
+        assertEquals("second", policeViewModel.shownForceId())
+    }
+
+    private fun PoliceViewModel.shownForceId() =
+        (forceDetailUiState as? ForceDetailUiState.Success)?.forceDetail?.id
 }

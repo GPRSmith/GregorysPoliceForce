@@ -20,6 +20,6 @@ class FakeFailedNetworkPoliceRepository : PoliceRepository {
     }
 
     override suspend fun getSpecificForce(id: String): ForceDetail {
-        TODO("Not yet implemented")
+        error("Not used: the force list fails to load in this fake")
     }
 }
